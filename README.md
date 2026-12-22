@@ -14,6 +14,9 @@ server-hosted, websocket-delivered terminals.
 - [`crates/kessel-wire`](crates/kessel-wire) — Compact binary wire format
   ("k1") for encoding and decoding `kessel-grid` snapshots and deltas over a
   websocket.
+- [`crates/kessel-term`](crates/kessel-term) — Restart-surviving multiplayer
+  terminal session library composing `kessel-pty`, `kessel-grid`, `kessel-wire`,
+  and `osc-5377`.
 
 These Kessel terminal crates are separate from the Kessel engine crates (such
 as `kessel-crdt`).

@@ -1,0 +1,105 @@
+[package]
+name = "kessel-term"
+version = "0.1.0"
+edition = "2021"
+# Follows kessel-grid (alacritty_terminal 0.26 and its dependency tree need
+# Rust 1.88).
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+description = "A headless terminal session: one PTY, one authoritative screen, any number of viewers, and a controller that can restart without losing either."
+readme = "README.md"
+keywords = ["terminal", "pty", "session", "headless", "multiplexer"]
+categories = ["command-line-interface"]
+authors = ["Alakazam Labs"]
+documentation = "https://docs.rs/kessel-term"
+repository = "https://github.com/AlakazamLabs/kessel-term"
+homepage = "https://github.com/AlakazamLabs/kessel-term/tree/main/crates/kessel-term"
+# What goes into the published .crate: the library, the examples, the
+# README, the changelog and the licence files. The tests (and the shared
+# conformance vectors they read from the sibling crates) stay in the source
+# tree.
+include = [
+    "/src/**/*.rs",
+    "/examples/**/*.rs",
+    "/Cargo.toml",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE-APACHE",
+    "/LICENSE-MIT",
+]
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = ["ptyd", "wire", "osc-5377"]
+# The restart-surviving PTY host (kessel-pty), Unix only. On other targets
+# the feature is accepted and does nothing. kessel-term never turns on
+# kessel-pty's `upgrade` feature; a program that wants it enables it on its
+# own kessel-pty dependency.
+ptyd = ["dep:kessel-pty"]
+# The k1 binary frame encoding (kessel-wire) on viewer frames.
+wire = ["dep:kessel-wire"]
+# The OSC 5377 lifecycle and presence host engine (osc-5377). Consent is
+# off in every session until the controller grants it.
+osc-5377 = ["dep:osc-5377"]
+# An in-process PTY backend (alacritty_terminal's tty: a Unix PTY or a
+# Windows ConPTY). The backend to use on Windows.
+local-pty = ["dep:polling"]
+
+# The Kessel crates of this repository: a path for building here, the
+# version for the published crate (which publishes after them). osc-5377
+# has its own repository: from crates.io (a workspace that holds its
+# source points it there with [patch.crates-io]).
+[dependencies]
+kessel-grid = { path = "../kessel-grid", version = "0.1.0" }
+kessel-wire = { path = "../kessel-wire", version = "0.1.0", optional = true }
+osc-5377 = { version = "0.1.0", optional = true }
+alacritty_terminal = "0.26"
+vte = { version = "0.15", features = ["std", "ansi"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The saved-screen codec: postcard (no default features, so no heapless),
+# then gzip.
+postcard = { version = "1", default-features = false, features = ["alloc"] }
+flate2 = "1"
+parking_lot = "0.12"
+log = "0.4"
+# The local-pty backend's poller (the version alacritty_terminal's tty
+# registers with).
+polling = { version = "3", optional = true }
+
+[target.'cfg(unix)'.dependencies]
+kessel-pty = { path = "../kessel-pty", version = "0.1.0", optional = true }
+libc = "0.2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[[example]]
+name = "two_viewers"
+required-features = ["wire"]
+
+# A real kessel-ptyd host: needs the `ptyd` feature.
+[[example]]
+name = "survive_restart"
+required-features = ["ptyd"]
+
+# Controller restarts against a real PTY host. No libtest harness: the test
+# executable is also the host (kessel-pty's server, run when started with
+# the host's command line).
+[[test]]
+name = "restart_survival"
+path = "tests/restart_survival.rs"
+harness = false
+required-features = ["ptyd"]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints.rust]
+missing_docs = "deny"
+# Denied everywhere; the local-pty backend allows it at its three sites
+# (registering the PTY with the poller, signalling the program's process
+# group, setting the terminal size), each with its SAFETY comment.
+unsafe_code = "deny"
