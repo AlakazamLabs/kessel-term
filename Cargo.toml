@@ -1,0 +1,7 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/kessel-pty",
+    "crates/kessel-grid",
+    "crates/kessel-wire",
+]

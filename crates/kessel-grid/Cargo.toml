@@ -1,0 +1,38 @@
+[package]
+name = "kessel-grid"
+version = "0.1.0"
+edition = "2021"
+# alacritty_terminal 0.26 needs Rust 1.85, and its dependency tree needs
+# 1.88 (home 0.5.12).
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+description = "Terminal grid model for remote rendering: snapshots and deltas of an alacritty_terminal Term, and a compact line model."
+readme = "README.md"
+keywords = ["terminal", "grid", "alacritty", "snapshot", "delta"]
+categories = ["command-line-interface"]
+documentation = "https://docs.rs/kessel-grid"
+repository = "https://github.com/AlakazamLabs/kessel-term"
+homepage = "https://github.com/AlakazamLabs/kessel-term/tree/main/crates/kessel-grid"
+# What goes into the published .crate: the library, the README, the
+# changelog and the licence files. Tests stay in the source tree.
+include = [
+    "/src/**/*.rs",
+    "/Cargo.toml",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE-APACHE",
+    "/LICENSE-MIT",
+]
+
+[lib]
+path = "src/lib.rs"
+
+# No dependency on any other crate of this repository: kessel-grid builds
+# and tests on its own.
+[dependencies]
+alacritty_terminal = "0.26"
+vte = { version = "0.15", features = ["std", "ansi"] }
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1"

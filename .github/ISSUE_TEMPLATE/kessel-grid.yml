@@ -1,0 +1,28 @@
+name: kessel-grid
+description: A bug or feature request for the kessel-grid crate.
+labels: ["kessel-grid"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security issues:** please do not open a public issue. Use GitHub's
+        private vulnerability reporting on the **Security** tab (see
+        `SECURITY.md`).
+  - type: input
+    id: version
+    attributes:
+      label: Crate version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened or what you'd like
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Code, platform, or steps to reproduce (optional for feature requests).

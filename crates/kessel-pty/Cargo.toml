@@ -1,0 +1,65 @@
+[package]
+name = "kessel-pty"
+# The crate's own version. The host's protocol version (what the host
+# reports and owners compare against) is `proto::PTYD_VERSION`, kept
+# separately: it changes only when the host's behaviour on the wire does.
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.77"
+license = "MIT OR Apache-2.0"
+description = "A small per-user PTY host: owns terminal sessions in its own process so they survive restarts of the program that drives them."
+readme = "README.md"
+keywords = ["pty", "terminal", "session", "daemon", "unix"]
+categories = ["command-line-interface", "os::unix-apis"]
+authors = ["Alakazam Labs"]
+documentation = "https://docs.rs/kessel-pty"
+repository = "https://github.com/AlakazamLabs/kessel-term"
+homepage = "https://github.com/AlakazamLabs/kessel-term/tree/main/crates/kessel-pty"
+# What goes into the published .crate: the library, the host binary, the
+# examples, the restart proof run as a test (tests/restart.rs, declared
+# below), the README, the changelog and the licence files. The rest of
+# `tests/` stays out.
+include = [
+    "/src/**/*.rs",
+    "/examples/**/*.rs",
+    "/tests/restart.rs",
+    "/Cargo.toml",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE-APACHE",
+    "/LICENSE-MIT",
+]
+
+# Deliberately tiny. No tokio, terminal emulator, database, network or TLS
+# crates: the host is a single point of failure for every session it
+# hosts, so its dependency surface stays small and auditable.
+[dependencies]
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hmac = "0.12"
+sha2 = "0.10"
+getrandom = "0.2"
+
+[features]
+default = []
+# The owner requests that move file descriptors in or out of the host
+# (`hold_fd`, `hold_unix_listener`, `take_fd`, `release_fd`) and replace its
+# executable in place (`upgrade`). Off by default: a host built without it
+# refuses them as `not_enabled`. A program that trusts its owner with them
+# (and ships the host under its own name) turns it on.
+upgrade = []
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "kessel-ptyd"
+path = "src/main.rs"
+
+# The restart proof (examples/restart.rs) run as a test. No libtest harness:
+# the demo re-runs the test executable as its controllers and the counter.
+[[test]]
+name = "restart"
+path = "tests/restart.rs"
+harness = false
